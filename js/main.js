@@ -118,23 +118,6 @@
   showSlide(0);
 
   /* =====================================================================
-     Service panels
-     ===================================================================== */
-  var panels = $$('.panel'), hoverT, wide = window.matchMedia('(min-width: 1001px)');
-  function openPanel(key) { panels.forEach(function (p) { p.classList.toggle('is-on', p.dataset.key === key); }); }
-  panels.forEach(function (p) {
-    p.addEventListener('mouseenter', function () {
-      if (!wide.matches) return;
-      clearTimeout(hoverT);
-      hoverT = setTimeout(function () { openPanel(p.dataset.key); }, 120);
-    });
-    p.addEventListener('mouseleave', function () { clearTimeout(hoverT); });
-    p.addEventListener('click', function () { openPanel(p.dataset.key); });
-    p.addEventListener('focusin', function () { openPanel(p.dataset.key); });
-  });
-  $$('[data-open]').forEach(function (a) { a.addEventListener('click', function () { openPanel(a.dataset.open); }); });
-
-  /* =====================================================================
      Drawing helpers (blueprint SVG, viewBox 720 x 400)
      ===================================================================== */
   function r(v) { return Math.round(v * 10) / 10; }
@@ -459,12 +442,12 @@
       name: 'Tensile Parking Shade', dwg: 'TS-01', view: 'Side elevation', form: 'Tensile / Parking Shade',
       init: { design: 'cant', cars: 4, fabric: 'pvc', frame: 'powder', color: 'White', extras: ['gutter'] },
       fields: [
-        { id: 'design', type: 'seg', label: 'Design', opts: [{ v: 'cant', t: 'Single cantilever' }, { v: 'double', t: 'Double cantilever' }, { v: 'pyr', t: 'Cone / pyramid' }, { v: 'wave', t: 'Wave' }] },
-        { id: 'cars', type: 'range', label: 'Number of cars', min: 1, max: 60, step: 1, fmt: function (v) { return v + (+v === 1 ? ' car' : ' cars'); } },
-        { id: 'fabric', type: 'seg', label: 'Fabric', opts: [{ v: 'hdpe', t: 'HDPE shade net', s: '3 yr warranty' }, { v: 'pvc', t: 'PVC 650 gsm', s: '5 yr warranty' }, { v: 'pvdf', t: 'PVDF 900 gsm', s: '10 yr warranty' }] },
-        { id: 'frame', type: 'seg', label: 'Steel finish', opts: [{ v: 'enamel', t: 'Primer + enamel' }, { v: 'powder', t: 'Powder coated' }, { v: 'galv', t: 'Hot-dip galvanized' }] },
+        { id: 'design', type: 'seg', label: 'Shade style', opts: [{ v: 'cant', t: 'Single cantilever', s: 'posts on one side' }, { v: 'double', t: 'Double cantilever', s: 'two rows of cars' }, { v: 'pyr', t: 'Cone / pyramid', s: 'one centre pole' }, { v: 'wave', t: 'Wave', s: 'curved roof' }] },
+        { id: 'cars', type: 'range', label: 'How many cars?', min: 1, max: 60, step: 1, fmt: function (v) { return v + (+v === 1 ? ' car' : ' cars'); } },
+        { id: 'fabric', type: 'seg', label: 'Fabric', help: 'Better fabric lasts longer and has a longer warranty.', opts: [{ v: 'hdpe', t: 'HDPE shade net', s: 'Basic · 3 yr warranty' }, { v: 'pvc', t: 'PVC 650 gsm', s: 'Standard · 5 yr warranty' }, { v: 'pvdf', t: 'PVDF 900 gsm', s: 'Premium · 10 yr warranty' }] },
+        { id: 'frame', type: 'seg', label: 'Steel finish', opts: [{ v: 'enamel', t: 'Enamel paint', s: 'basic' }, { v: 'powder', t: 'Powder coated', s: 'lasts longer' }, { v: 'galv', t: 'Hot-dip galvanized', s: 'best against rust' }] },
         { id: 'color', type: 'swatch', label: 'Fabric colour', opts: COLORS.fabric },
-        { id: 'extras', type: 'check', label: 'Add-ons', opts: [
+        { id: 'extras', type: 'check', label: 'Extras (optional)', opts: [
           { v: 'led', t: 'LED lights under the shed', p: rs(T.led) + ' / car' },
           { v: 'gutter', t: 'Rain gutter and down pipes', p: rs(T.gutter) + ' / ft' },
           { v: 'out', t: 'Site outside Lahore / Islamabad', p: 'transport + stay' }] }
@@ -493,14 +476,14 @@
       name: 'Office Container', dwg: 'OC-02', view: 'Side elevation', form: 'Office Container',
       init: { mode: 'buy', size: '20', use: 'office', floors: '1', insul: 'thermo', finish: 'standard', color: 'White', extras: ['ac'] },
       fields: [
-        { id: 'mode', type: 'seg', label: 'Buy or rent', opts: [{ v: 'buy', t: 'Buy' }, { v: 'rent', t: 'Monthly rent' }] },
+        { id: 'mode', type: 'seg', label: 'Buy or rent?', opts: [{ v: 'buy', t: 'Buy' }, { v: 'rent', t: 'Rent monthly' }] },
         { id: 'size', type: 'seg', label: 'Size', opts: [{ v: '10', t: '10 ft', s: 'guard cabin' }, { v: '20', t: '20 ft', s: '8 × 20 ft' }, { v: '40', t: '40 ft', s: '8 × 40 ft' }] },
-        { id: 'use', type: 'seg', label: 'Use', opts: [{ v: 'office', t: 'Site office' }, { v: 'guard', t: 'Guard room' }, { v: 'store', t: 'Store' }, { v: 'wash', t: 'Washroom block' }, { v: 'bunk', t: 'Labour camp' }] },
-        { id: 'floors', type: 'seg', label: 'Storeys', when: function (s) { return s.size !== '10'; }, opts: [{ v: '1', t: 'Single' }, { v: '2', t: 'Double, with stairs' }] },
-        { id: 'insul', type: 'seg', label: 'Insulation', opts: [{ v: 'none', t: 'None' }, { v: 'thermo', t: 'Thermopore 2"' }, { v: 'rock', t: 'Rockwool 50 mm' }] },
+        { id: 'use', type: 'seg', label: 'What is it for?', opts: [{ v: 'office', t: 'Site office' }, { v: 'guard', t: 'Guard room' }, { v: 'store', t: 'Store' }, { v: 'wash', t: 'Washroom block' }, { v: 'bunk', t: 'Labour camp' }] },
+        { id: 'floors', type: 'seg', label: 'Floors', when: function (s) { return s.size !== '10'; }, opts: [{ v: '1', t: 'Single' }, { v: '2', t: 'Double, with stairs' }] },
+        { id: 'insul', type: 'seg', label: 'Heat insulation', help: 'Keeps the inside cooler in summer.', opts: [{ v: 'none', t: 'None' }, { v: 'thermo', t: 'Thermopore 2"', s: 'standard' }, { v: 'rock', t: 'Rockwool 50 mm', s: 'best for heat' }] },
         { id: 'finish', type: 'seg', label: 'Inside finish', when: function (s) { return s.use !== 'store'; }, opts: [{ v: 'basic', t: 'Basic', s: 'paint only' }, { v: 'standard', t: 'Standard', s: 'panels, ceiling, tiles' }, { v: 'exec', t: 'Executive', s: 'wood finish, lights' }] },
         { id: 'color', type: 'swatch', label: 'Outside colour', opts: COLORS.paint },
-        { id: 'extras', type: 'check', label: 'Add-ons', opts: [
+        { id: 'extras', type: 'check', label: 'Extras (optional)', opts: [
           { v: 'ac', t: 'Split AC fitting and wiring', p: rs(C.ac) },
           { v: 'wc', t: 'Attached washroom', p: rs(C.wc) },
           { v: 'win', t: 'Extra window with grill', p: rs(C.win) },
@@ -542,12 +525,12 @@
       name: 'Razor Wire & Fencing', dwg: 'RW-03', view: 'Boundary elevation', form: 'Razor Wire & Fencing',
       init: { type: 'razor', len: 400, coil: '600', height: '7', mount: 'wall', extras: [] },
       fields: [
-        { id: 'type', type: 'seg', label: 'Type', opts: [{ v: 'razor', t: 'Concertina razor wire' }, { v: 'flat', t: 'Flat razor wire' }, { v: 'barbed', t: 'Barbed wire' }, { v: 'chain', t: 'Chain link fence' }, { v: 'chainrazor', t: 'Chain link + razor' }] },
-        { id: 'len', type: 'range', label: 'Length', min: 50, max: 5000, step: 50, fmt: function (v) { return nf(v) + ' running ft'; } },
-        { id: 'coil', type: 'seg', label: 'Coil diameter', when: function (s) { return s.type === 'razor' || s.type === 'chainrazor'; }, opts: [{ v: '450', t: '450 mm' }, { v: '600', t: '600 mm' }, { v: '900', t: '900 mm' }] },
-        { id: 'height', type: 'seg', label: 'Fence height', when: function (s) { return s.type === 'chain' || s.type === 'chainrazor'; }, opts: [{ v: '5', t: '5 ft' }, { v: '6', t: '6 ft' }, { v: '7', t: '7 ft' }, { v: '8', t: '8 ft' }] },
-        { id: 'mount', type: 'seg', label: 'Fixing', when: function (s) { return s.type === 'razor' || s.type === 'flat' || s.type === 'barbed'; }, opts: [{ v: 'wall', t: 'On boundary wall', s: 'Y-brackets' }, { v: 'posts', t: 'New posts in ground', s: 'GI posts + RCC' }] },
-        { id: 'extras', type: 'check', label: 'Add-ons', opts: [
+        { id: 'type', type: 'seg', label: 'What type?', opts: [{ v: 'razor', t: 'Razor wire coil', s: 'round coils' }, { v: 'flat', t: 'Flat razor wire', s: 'neat, flat look' }, { v: 'barbed', t: 'Barbed wire' }, { v: 'chain', t: 'Chain link fence' }, { v: 'chainrazor', t: 'Chain link + razor' }] },
+        { id: 'len', type: 'range', label: 'Boundary length', help: 'Total length of the wall or fence line in feet.', min: 50, max: 5000, step: 50, fmt: function (v) { return nf(v) + ' ft'; } },
+        { id: 'coil', type: 'seg', label: 'Coil size', pre: 'Coil', when: function (s) { return s.type === 'razor' || s.type === 'chainrazor'; }, opts: [{ v: '450', t: '450 mm', s: 'small' }, { v: '600', t: '600 mm', s: 'medium' }, { v: '900', t: '900 mm', s: 'large' }] },
+        { id: 'height', type: 'seg', label: 'Fence height', pre: 'Height', when: function (s) { return s.type === 'chain' || s.type === 'chainrazor'; }, opts: [{ v: '5', t: '5 ft' }, { v: '6', t: '6 ft' }, { v: '7', t: '7 ft' }, { v: '8', t: '8 ft' }] },
+        { id: 'mount', type: 'seg', label: 'Where will it go?', when: function (s) { return s.type === 'razor' || s.type === 'flat' || s.type === 'barbed'; }, opts: [{ v: 'wall', t: 'On top of a wall' }, { v: 'posts', t: 'New posts in the ground' }] },
+        { id: 'extras', type: 'check', label: 'Extras (optional)', opts: [
           { v: 'pgate', t: 'Pedestrian gate 4 ft', p: rs(F.pgate) },
           { v: 'vgate', t: 'Vehicle gate 14 ft', p: rs(F.vgate) },
           { v: 'signs', t: 'Warning boards every 100 ft', p: rs(F.sign) + ' each' }] }
@@ -585,13 +568,13 @@
       name: 'PEB / Industrial Shed', dwg: 'IS-04', view: 'Gable end elevation', form: 'PEB / Industrial Shed',
       init: { w: 60, l: 120, h: '20', frame: 'peb', roof: 'single', sides: 'full', extras: ['vent', 'gutter'] },
       fields: [
-        { id: 'w', type: 'range', label: 'Width (clear span)', min: 30, max: 150, step: 5, fmt: function (v) { return v + ' ft'; } },
-        { id: 'l', type: 'range', label: 'Length', min: 40, max: 400, step: 10, fmt: function (v) { return v + ' ft'; } },
-        { id: 'h', type: 'seg', label: 'Eave height', opts: [{ v: '16', t: '16 ft' }, { v: '20', t: '20 ft' }, { v: '25', t: '25 ft' }, { v: '30', t: '30 ft' }] },
-        { id: 'frame', type: 'seg', label: 'Structure', opts: [{ v: 'truss', t: 'Truss', s: 'angle iron' }, { v: 'peb', t: 'PEB', s: 'built-up I-frames' }] },
-        { id: 'roof', type: 'seg', label: 'Roofing', opts: [{ v: 'single', t: 'Colour sheet', s: '0.5 mm' }, { v: 'eps', t: 'EPS sandwich panel', s: '50 mm' }, { v: 'pu', t: 'PU sandwich panel', s: '50 mm, cold store' }] },
-        { id: 'sides', type: 'seg', label: 'Side walls', opts: [{ v: 'open', t: 'Open' }, { v: 'half', t: 'Half cladding' }, { v: 'full', t: 'Full cladding' }] },
-        { id: 'extras', type: 'check', label: 'Add-ons', opts: [
+        { id: 'w', type: 'range', label: 'Width', pre: 'Width', help: 'Inside width, with no columns in between.', min: 30, max: 150, step: 5, fmt: function (v) { return v + ' ft'; } },
+        { id: 'l', type: 'range', label: 'Length', pre: 'Length', min: 40, max: 400, step: 10, fmt: function (v) { return v + ' ft'; } },
+        { id: 'h', type: 'seg', label: 'Height at the sides', pre: 'Height', opts: [{ v: '16', t: '16 ft' }, { v: '20', t: '20 ft' }, { v: '25', t: '25 ft' }, { v: '30', t: '30 ft' }] },
+        { id: 'frame', type: 'seg', label: 'Steel structure', opts: [{ v: 'truss', t: 'Truss', s: 'lighter, up to 80 ft wide' }, { v: 'peb', t: 'PEB', s: 'heavy I-beam frames' }] },
+        { id: 'roof', type: 'seg', label: 'Roof', opts: [{ v: 'single', t: 'Colour sheet', s: 'standard' }, { v: 'eps', t: 'EPS sandwich panel', s: 'cooler inside' }, { v: 'pu', t: 'PU sandwich panel', s: 'coolest, for cold stores' }] },
+        { id: 'sides', type: 'seg', label: 'Side walls', opts: [{ v: 'open', t: 'Open sides' }, { v: 'half', t: 'Half covered' }, { v: 'full', t: 'Fully covered' }] },
+        { id: 'extras', type: 'check', label: 'Extras (optional)', opts: [
           { v: 'vent', t: 'Turbo ventilators', p: '1 per 1,000 sq ft' },
           { v: 'sky', t: 'Skylight sheets', p: '10% of roof' },
           { v: 'gutter', t: 'Gutters and down pipes', p: rs(S.gutter) + ' / ft' },
@@ -622,14 +605,14 @@
       name: 'Main Gate', dwg: 'MG-05', view: 'Front elevation', form: 'Main Gate / Fabrication',
       init: { type: 'swing', w: 14, h: 8, design: 'sheet', metal: 'ms', finish: 'powder', color: 'Charcoal', extras: [] },
       fields: [
-        { id: 'type', type: 'seg', label: 'Gate type', opts: [{ v: 'swing', t: 'Swing, 2 leaves' }, { v: 'sliding', t: 'Sliding' }] },
-        { id: 'w', type: 'range', label: 'Width', min: 8, max: 24, step: 1, fmt: function (v) { return v + ' ft'; } },
-        { id: 'h', type: 'range', label: 'Height', min: 6, max: 12, step: 0.5, fmt: function (v) { return v + ' ft'; } },
-        { id: 'design', type: 'seg', label: 'Design', opts: [{ v: 'bars', t: 'Pipe and bars' }, { v: 'sheet', t: 'Sheet with ribs' }, { v: 'laser', t: 'Laser-cut pattern' }] },
-        { id: 'metal', type: 'seg', label: 'Metal', opts: [{ v: 'ms', t: 'Mild steel' }, { v: 'gi', t: 'Galvanized' }, { v: 'ss', t: 'Stainless 304' }] },
-        { id: 'finish', type: 'seg', label: 'Finish', when: function (s) { return s.metal !== 'ss'; }, opts: [{ v: 'enamel', t: 'Enamel paint' }, { v: 'powder', t: 'Powder coat' }, { v: 'duco', t: 'Duco (car paint)' }] },
+        { id: 'type', type: 'seg', label: 'How does it open?', opts: [{ v: 'swing', t: 'Swing', s: '2 doors open inwards' }, { v: 'sliding', t: 'Sliding', s: 'slides to one side' }] },
+        { id: 'w', type: 'range', label: 'Width', pre: 'Width', min: 8, max: 24, step: 1, fmt: function (v) { return v + ' ft'; } },
+        { id: 'h', type: 'range', label: 'Height', pre: 'Height', min: 6, max: 12, step: 0.5, fmt: function (v) { return v + ' ft'; } },
+        { id: 'design', type: 'seg', label: 'Design', opts: [{ v: 'bars', t: 'Pipe and bars', s: 'see-through' }, { v: 'sheet', t: 'Solid sheet', s: 'full privacy' }, { v: 'laser', t: 'Laser-cut pattern', s: 'decorative' }] },
+        { id: 'metal', type: 'seg', label: 'Metal', opts: [{ v: 'ms', t: 'Mild steel', s: 'standard' }, { v: 'gi', t: 'Galvanized', s: 'rust resistant' }, { v: 'ss', t: 'Stainless steel', s: 'no paint needed' }] },
+        { id: 'finish', type: 'seg', label: 'Paint', when: function (s) { return s.metal !== 'ss'; }, opts: [{ v: 'enamel', t: 'Enamel paint' }, { v: 'powder', t: 'Powder coat' }, { v: 'duco', t: 'Car paint (Duco)' }] },
         { id: 'color', type: 'swatch', label: 'Colour', when: function (s) { return s.metal !== 'ss'; }, opts: COLORS.gate },
-        { id: 'extras', type: 'check', label: 'Add-ons', opts: [
+        { id: 'extras', type: 'check', label: 'Extras (optional)', opts: [
           { v: 'motor', t: 'Automatic motor, 2 remotes', p: 'from ' + rs(G.motor.sliding) },
           { v: 'wicket', t: 'Wicket door for people', p: rs(G.wicket) },
           { v: 'sensor', t: 'Safety sensors', p: rs(G.sensor) }] }
@@ -660,10 +643,9 @@
      ===================================================================== */
   var state = {}, active = 'tensile';
   Object.keys(CALC).forEach(function (k) { state[k] = JSON.parse(JSON.stringify(CALC[k].init)); });
-  var elCtrls = $('#ctrls'), elDwg = $('#drawing'), elNotes = $('#dwgNotes'), elBrk = $('#brk'), elNote = $('#calcNote');
-  var elNum = $('#priceNum'), elSub = $('#priceSub'), elLab = $('#priceLab'), elMeta = $('#priceMeta');
-  var d0 = new Date();
-  $('#dwgDate').textContent = ('0' + d0.getDate()).slice(-2) + '.' + ('0' + (d0.getMonth() + 1)).slice(-2) + '.' + d0.getFullYear();
+  var elCtrls = $('#ctrls'), elDwg = $('#drawing'), elBrk = $('#brk'), elNote = $('#calcNote');
+  var elNum = $('#priceNum'), elSub = $('#priceSub'), elLab = $('#priceLab'), elMeta = $('#priceMeta'), elSum = $('#priceSum');
+  var picks = $$('#ctabs [data-k]');
 
   function fieldById(id) { return CALC[active].fields.filter(function (f) { return f.id === id; })[0]; }
   function fillRange(inp) { inp.style.setProperty('--p', ((inp.value - inp.min) / (inp.max - inp.min) * 100) + '%'); }
@@ -672,8 +654,9 @@
     var s = state[active], h = '';
     CALC[active].fields.forEach(function (f) {
       if (f.when && !f.when(s)) return;
-      var val = f.type === 'range' ? f.fmt(s[f.id]) : f.type === 'swatch' ? s[f.id] : '';
-      h += '<div class="fld"><div class="fld__head"><span>' + f.label + '</span><output id="out-' + f.id + '">' + val + '</output></div>';
+      var out = '<output id="out-' + f.id + '">' + (f.type === 'range' ? f.fmt(s[f.id]) : f.type === 'swatch' ? s[f.id] : '') + '</output>';
+      if (f.type === 'range') out = '<div class="stp"><button type="button" data-stp="' + f.id + '" data-d="-1" aria-label="Less">−</button>' + out + '<button type="button" data-stp="' + f.id + '" data-d="1" aria-label="More">+</button></div>';
+      h += '<div class="fld"><div class="fld__head"><span>' + f.label + '</span>' + out + '</div>' + (f.help ? '<p class="fld__help">' + f.help + '</p>' : '');
       if (f.type === 'seg') {
         h += '<div class="seg">';
         f.opts.forEach(function (o) {
@@ -716,20 +699,42 @@
     }).join('') + '<tr class="tot"><td>' + (res.monthly ? 'Total per month' : 'Total before site visit') + '</td><td>' + rs(total) + '</td></tr>';
     elNote.textContent = res.note || '';
     elDwg.innerHTML = svg(cfg.draw(s));
-    elNotes.innerHTML = res.notes.map(function (t, i) { return '<li><span>' + (i + 1) + '</span>' + t + '</li>'; }).join('');
-    $('#dwgNo').textContent = cfg.dwg;
-    $('#dwgView').textContent = cfg.view;
-    $('#dwgName').textContent = cfg.name;
+    elSum.innerHTML = choices().map(function (t) { return '<li>' + t + '</li>'; }).join('');
+  }
+
+  // Short list of what the visitor picked, shown under the price.
+  function choices() {
+    var cfg = CALC[active], s = state[active], out = [];
+    cfg.fields.forEach(function (f) {
+      if (f.when && !f.when(s)) return;
+      var v = s[f.id], pre = f.pre ? f.pre + ' ' : '';
+      if (f.type === 'seg') out.push(pre + lab(cfg, f.id, v));
+      else if (f.type === 'range') out.push(pre + f.fmt(v));
+      else if (f.type === 'swatch') out.push(v);
+      else if (f.type === 'check') f.opts.forEach(function (o) { if (v.indexOf(o.v) > -1) out.push('+ ' + o.t); });
+    });
+    return out;
   }
 
   function setCalc(k) {
     active = k;
-    $$('.ctab').forEach(function (b) { var on = b.dataset.k === k; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); });
+    picks.forEach(function (b) { var on = b.dataset.k === k; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); });
     renderCtrls();
     update();
   }
 
   elCtrls.addEventListener('click', function (e) {
+    var st = e.target.closest('button[data-stp]');
+    if (st) {
+      var f = fieldById(st.dataset.stp), inp = elCtrls.querySelector('input[data-f="' + f.id + '"]');
+      var v = Math.min(f.max, Math.max(f.min, +state[active][f.id] + f.step * st.dataset.d));
+      state[active][f.id] = v;
+      inp.value = v;
+      fillRange(inp);
+      $('#out-' + f.id).textContent = f.fmt(v);
+      update();
+      return;
+    }
     var b = e.target.closest('button[data-f]');
     if (!b) return;
     state[active][b.dataset.f] = b.dataset.v;
@@ -754,7 +759,7 @@
     if (!t.checked && i > -1) arr.splice(i, 1);
     update();
   });
-  $$('.ctab').forEach(function (b) { b.addEventListener('click', function () { setCalc(b.dataset.k); }); });
+  picks.forEach(function (b) { b.addEventListener('click', function () { setCalc(b.dataset.k); }); });
   $$('[data-calc]').forEach(function (b) {
     b.addEventListener('click', function (e) {
       e.stopPropagation();
