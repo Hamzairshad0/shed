@@ -1,0 +1,5 @@
+# Local only (XAMPP): serve /about from about.html, like Vercel's cleanUrls does.
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+)$ $1.html [L]
