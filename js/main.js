@@ -115,7 +115,7 @@
     if (!still) timer = setTimeout(function () { showSlide(cur + 1); }, 6500);
   }
   htabs.forEach(function (t, k) { t.addEventListener('click', function () { showSlide(k); }); });
-  showSlide(0);
+  if (slides.length && htabs.length) showSlide(0); // slider is only on the home page
 
   /* =====================================================================
      Drawing helpers (blueprint SVG, viewBox 720 x 400)
@@ -647,6 +647,7 @@
   var elNum = $('#priceNum'), elSub = $('#priceSub'), elLab = $('#priceLab'), elMeta = $('#priceMeta'), elSum = $('#priceSum');
   var picks = $$('#ctabs [data-k]');
 
+  if (elCtrls) { // the calculator is only on the home page
   function fieldById(id) { return CALC[active].fields.filter(function (f) { return f.id === id; })[0]; }
   function fillRange(inp) { inp.style.setProperty('--p', ((inp.value - inp.min) / (inp.max - inp.min) * 100) + '%'); }
 
@@ -791,7 +792,13 @@
     setTimeout(function () { form.elements.namedItem('name').focus({ preventScroll: true }); }, 800);
   });
 
-  setCalc('tensile');
+  // Service pages link here as ./?calc=fence#calculator to open the right calculator.
+  var want = new URLSearchParams(location.search).get('calc');
+  setCalc(CALC[want] ? want : 'tensile');
+  if (CALC[want] && location.hash === '#calculator') {
+    window.addEventListener('load', function () { $('#calculator').scrollIntoView({ behavior: 'instant' }); });
+  }
+  }
 
   /* =====================================================================
      Projects filter + lightbox
@@ -805,6 +812,7 @@
   $$('[data-filter]').forEach(function (a) { a.addEventListener('click', function (e) { e.stopPropagation(); setFilter(a.dataset.filter); }); });
 
   var lb = $('#lb'), lbImg = $('#lbImg'), vis = [], li = 0;
+  if (lb) { // pages without a photo gallery have no lightbox
   function visible() { return tiles.filter(function (t) { return !t.classList.contains('is-hidden'); }); }
   function showLb() {
     var t = vis[li], img = t.querySelector('img');
@@ -833,11 +841,13 @@
     if (e.key === 'ArrowLeft') stepLb(-1);
     if (e.key === 'ArrowRight') stepLb(1);
   });
+  }
 
   /* =====================================================================
      Quotation form
      ===================================================================== */
   var form = $('#qform'), msg = $('#formMsg');
+  if (form) { // the quote form is on the home and contact pages
   function field(n) { return form.elements.namedItem(n); }
   function check() {
     if (!field('name').value.trim()) return 'Please enter your name.';
@@ -856,6 +866,7 @@
     openWa(['Assalam o Alaikum, I need a quotation.', 'Name: ' + field('name').value.trim(), 'Phone: ' + field('phone').value.trim(),
       'City: ' + field('city').value, 'Service: ' + field('service').value, field('msg').value.trim()].join('\n'));
   });
+  }
 
   $('#year').textContent = new Date().getFullYear();
 })();

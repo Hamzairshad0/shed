@@ -1,12 +1,15 @@
 # Tycon Engineering: demo website
 
-A one-page website for Tycon Engineering SMC (Pvt) Ltd, Lahore and Islamabad. They do tensile and car parking shades, PEB and industrial sheds, office containers, razor wire and fencing, and gates and fabrication.
+A small website for Tycon Engineering SMC (Pvt) Ltd, Lahore and Islamabad. They do tensile and car parking shades, PEB and industrial sheds, office containers, razor wire and fencing, and gates and fabrication.
 
 The site is plain HTML, CSS and JavaScript with no build step. Open `index.html` in a browser, or serve the folder with any web server.
 
 ## What's in it
 
-- Hero slider, service panels, project gallery with filter and lightbox, FAQ, contact form.
+- Home page (`index.html`): hero slider, service cards, project gallery with filter and lightbox, FAQ, contact form.
+- One page per service: `tensile-shades.html`, `office-containers.html`, `razor-wire-fencing.html`, `peb-industrial-sheds.html`, `gates-fabrication.html`. Their "Check your price" buttons open the home page calculator with that service picked (`./?calc=fence#calculator`).
+- `projects.html` (full photo gallery), `about.html` and `contact.html`.
+- Every page uses the same header and footer. If you change the menu or footer, change it in every `.html` file.
 - Price calculator for 5 structure types. It draws a live blueprint and shows an estimate in PKR.
   - Rates live in `RATES` at the top of `js/main.js`. They are placeholders for the demo, not Tycon's real prices.
 - The form and the "Send on WhatsApp" buttons open WhatsApp with the details filled in. There is no backend.
