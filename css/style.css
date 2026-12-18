@@ -359,6 +359,7 @@ a.crow:hover b { color: var(--orange); }
 .qform input, .qform select, .qform textarea { display: block; width: 100%; margin-top: 8px; padding: 13px 14px; background: #fff; border: 1px solid #cdc6b8; border-radius: 0; font: 400 16px/1.4 var(--sans); color: var(--ink); letter-spacing: 0; text-transform: none; }
 .qform input:focus, .qform select:focus, .qform textarea:focus { outline: 2px solid var(--orange); outline-offset: -1px; border-color: transparent; }
 .qform input[type=file] { padding: 10px; background: var(--paper-2); }
+.qform input[type=file]::file-selector-button { margin-right: 12px; padding: 8px 14px; border: 0; background: var(--ink); color: #fff; font: 600 14px/1.2 var(--sans); cursor: pointer; }
 .qform textarea { resize: vertical; }
 .form-msg { min-height: 1.5em; margin: 0 0 14px; font-weight: 500; }
 .form-msg.err { color: #c0392b; }
@@ -427,12 +428,12 @@ a.crow:hover b { color: var(--orange); }
 .opts { padding: 120px 0; background: var(--paper-2); }
 .shades .svc { background: #fff; }
 .opt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.opt { padding: 30px 30px 16px; background: #fff; }
-.opt h3 { margin-bottom: 14px; }
-.opt ul { margin: 0; padding: 0; list-style: none; }
-.opt li { padding: 14px 0; border-top: 1px solid var(--paper-2); }
-.opt li b { display: block; font-weight: 600; }
-.opt li span { display: block; margin-top: 2px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.opt-grid .opt { padding: 30px 30px 16px; background: #fff; }
+.opt-grid .opt h3 { margin-bottom: 14px; }
+.opt-grid .opt ul { margin: 0; padding: 0; list-style: none; }
+.opt-grid .opt li { padding: 14px 0; border-top: 1px solid var(--paper-2); }
+.opt-grid .opt li b { display: block; font-weight: 600; }
+.opt-grid .opt li span { display: block; margin-top: 2px; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .uses { margin-top: 80px; }
 .uses .sectors { margin: 0; }
 .faq--alt { background: var(--paper-2); }
@@ -479,7 +480,7 @@ a.crow:hover b { color: var(--orange); }
   .facts div { padding: 14px 10px 18px 0; }
   .facts dd { font-size: 18px; }
   .opts, .vals, .offices, .rel { padding: 80px 0; }
-  .opt, .val, .off { padding: 24px 20px; }
+  .opt-grid .opt, .val, .off { padding: 24px 20px; }
   .uses { margin-top: 56px; }
   .band { padding: 64px 0; }
   .band__btns { width: 100%; }
