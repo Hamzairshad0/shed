@@ -855,12 +855,55 @@
     if (field('phone').value.replace(/\D/g, '').length < 10) return 'Please enter a valid phone number.';
     return '';
   }
+  // Requests are emailed by FormSubmit (formsubmit.co). To change who gets them, change this address.
+  // The first request sent to a new address triggers an email with an "Activate" link.
+  var MAIL_TO = 'keepdistance070@gmail.com', MAX_FILES = 10 * 1024 * 1024;
+  var sendBtn = $('button[type="submit"]', form);
+  function say(ok, text) { msg.className = 'form-msg ' + (ok ? 'ok' : 'err'); msg.textContent = text; }
+  function mailData() {
+    return {
+      Name: field('name').value.trim(), Phone: field('phone').value.trim(), City: field('city').value,
+      Service: field('service').value, Details: field('msg').value.trim() || '-', Page: location.origin + location.pathname,
+      _subject: 'Quote request: ' + field('service').value + ' - ' + field('name').value.trim(), _template: 'table', _honey: field('_honey').value
+    };
+  }
+  // Photos need a normal form post. FormSubmit then sends the visitor back here with ?sent=1.
+  function postWithFiles(files) {
+    var f = document.createElement('form'), data = mailData();
+    f.method = 'POST'; f.enctype = 'multipart/form-data'; f.action = 'https://formsubmit.co/' + MAIL_TO; f.style.display = 'none';
+    data._next = location.origin + location.pathname + '?sent=1#contact';
+    Object.keys(data).forEach(function (k) {
+      var i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = data[k]; f.appendChild(i);
+    });
+    files.forEach(function (file, n) {
+      var i = document.createElement('input'), dt = new DataTransfer();
+      dt.items.add(file); i.type = 'file'; i.name = 'attachment' + (n + 1); i.files = dt.files; f.appendChild(i);
+    });
+    document.body.appendChild(f); f.submit();
+  }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var err = check();
-    msg.className = 'form-msg ' + (err ? 'err' : 'ok');
-    msg.textContent = err || 'Thank you, ' + field('name').value.trim() + '. We will call you soon. (Demo: nothing was sent.)';
+    if (sendBtn.disabled) return;
+    var err = check(), files = Array.prototype.slice.call(field('files').files);
+    if (!err && files.reduce(function (t, f) { return t + f.size; }, 0) > MAX_FILES) err = 'Your photos are over 10 MB. Please choose fewer, or send them on WhatsApp.';
+    if (err) { say(false, err); return; }
+    say(true, 'Sending...');
+    if (files.length) { postWithFiles(files); return; }
+    sendBtn.disabled = true;
+    fetch('https://formsubmit.co/ajax/' + MAIL_TO, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(mailData())
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (String(d.success) !== 'true') throw new Error(d.message);
+      say(true, 'Thank you, ' + field('name').value.trim() + '. Your request is sent. We will call you soon.');
+      form.reset();
+    }).catch(function () {
+      say(false, 'Sorry, your request could not be sent. Please use "Send on WhatsApp" or call 0319 6516599.');
+    }).then(function () { sendBtn.disabled = false; });
   });
+  if (new URLSearchParams(location.search).get('sent')) {
+    say(true, 'Thank you. Your request is sent. We will call you soon.');
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
   $('#formWa').addEventListener('click', function () {
     var err = check();
     if (err) { msg.className = 'form-msg err'; msg.textContent = err; return; }

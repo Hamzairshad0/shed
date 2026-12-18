@@ -12,7 +12,7 @@ The site is plain HTML, CSS and JavaScript with no build step. Open `index.html`
 - Every page uses the same header and footer. If you change the menu or footer, change it in every `.html` file.
 - Price calculator for 5 structure types. It draws a live blueprint and shows an estimate in PKR.
   - Rates live in `RATES` at the top of `js/main.js`. They are placeholders for the demo, not Tycon's real prices.
-- The form and the "Send on WhatsApp" buttons open WhatsApp with the details filled in. There is no backend.
+- "Send request" emails the enquiry through FormSubmit (formsubmit.co). The address is `MAIL_TO` in `js/main.js`; a new address must be activated from the first email it gets. "Send on WhatsApp" opens WhatsApp with the details filled in.
 
 ## Content sources
 
