@@ -890,15 +890,20 @@
     say(true, 'Sending...');
     if (files.length) { postWithFiles(files); return; }
     sendBtn.disabled = true;
+    // FormSubmit can be slow. Tell the visitor after 6 seconds and give up after 60.
+    var stop = new AbortController();
+    var slow = setTimeout(function () { say(true, 'Still sending. This can take up to a minute, please keep this page open.'); }, 6000);
+    var limit = setTimeout(function () { stop.abort(); }, 60000);
+    // Sent as plain form data: JSON would make the browser do an extra request first.
     fetch('https://formsubmit.co/ajax/' + MAIL_TO, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(mailData())
+      method: 'POST', headers: { Accept: 'application/json' }, body: new URLSearchParams(mailData()), signal: stop.signal
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (String(d.success) !== 'true') throw new Error(d.message);
       say(true, 'Thank you, ' + field('name').value.trim() + '. Your request is sent. We will call you soon.');
       form.reset();
     }).catch(function () {
-      say(false, 'Sorry, your request could not be sent. Please use "Send on WhatsApp" or call 0319 6516599.');
-    }).then(function () { sendBtn.disabled = false; });
+      say(false, 'Sorry, we could not confirm that your request was sent. Please use "Send on WhatsApp" or call 0319 6516599.');
+    }).then(function () { clearTimeout(slow); clearTimeout(limit); sendBtn.disabled = false; });
   });
   if (new URLSearchParams(location.search).get('sent')) {
     say(true, 'Thank you. Your request is sent. We will call you soon.');
