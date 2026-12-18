@@ -18,5 +18,5 @@ The site is plain HTML, CSS and JavaScript with no build step. Open `index.html`
 
 - Phone, address, hours and rating come from Tycon's Google Business Profile. Services come from their Facebook page.
 - Project photos are Tycon's own Google Business Profile photos, loaded from Google's image server.
-- The office container, fencing, gate and workshop photos are stock images from Pexels.
+- The folding shed, pool shed, canopy, office container, fencing, gate and workshop photos are stock images from Pexels.
 - The logo mark is a placeholder until the real logo file is added.

@@ -795,10 +795,11 @@
   // Service pages link here as ./?calc=fence#calculator to open the right calculator.
   var want = new URLSearchParams(location.search).get('calc');
   setCalc(CALC[want] ? want : 'tensile');
-  if (CALC[want] && location.hash === '#calculator') {
-    window.addEventListener('load', function () { $('#calculator').scrollIntoView({ behavior: 'instant' }); });
   }
-  }
+
+  // Links from another page (./#faq, tensile-shades#pool) land on the right section.
+  var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (target) window.addEventListener('load', function () { target.scrollIntoView({ behavior: 'instant' }); });
 
   /* =====================================================================
      Projects filter + lightbox
